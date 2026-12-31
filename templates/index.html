@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lorenz waterwheel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Lorenz waterwheel</h1>
+    <button id="pause" type="button">Pause</button>
+    <button id="reset" type="button">Reset</button>
+    <span id="status" role="status">Connecting…</span>
+  </header>
+  <main>
+    <section class="panel wide">
+      <h2>Spin x over time</h2>
+      <div id="chart-x" class="chart"></div>
+    </section>
+    <section class="panel wide">
+      <h2>Butterfly (x, y, z)</h2>
+      <div id="chart-3d" class="chart tall"></div>
+    </section>
+  </main>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/socket.js') }}"></script>
+</body>
+</html>

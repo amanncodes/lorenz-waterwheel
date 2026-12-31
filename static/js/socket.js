@@ -1,0 +1,39 @@
+// Connects the server's messages to the charts and buttons.
+const socket = io();
+const statusEl = document.getElementById("status");
+const pauseButton = document.getElementById("pause");
+let paused = false;
+
+function setPaused(value) {
+  paused = value;
+  pauseButton.textContent = paused ? "Resume" : "Pause";
+  socket.emit("control", { action: paused ? "pause" : "resume" });
+}
+
+socket.on("connect", () => {
+  statusEl.textContent = "Live";
+  paused = false;
+  pauseButton.textContent = "Pause";
+  Charts.clear();
+});
+socket.on("disconnect", () => { statusEl.textContent = "Disconnected"; });
+socket.on("connect_error", () => { statusEl.textContent = "Server busy or unreachable"; });
+socket.on("state", (batch) => Charts.add(batch));
+socket.on("cleared", () => Charts.clear());
+
+pauseButton.addEventListener("click", () => setPaused(!paused));
+document.getElementById("reset").addEventListener("click", () => {
+  socket.emit("control", { action: "reset" });
+});
+
+// Pause while the tab is hidden, and resume only if we were the ones who paused.
+let autoPaused = false;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !paused) {
+    autoPaused = true;
+    setPaused(true);
+  } else if (!document.hidden && autoPaused) {
+    autoPaused = false;
+    setPaused(false);
+  }
+});

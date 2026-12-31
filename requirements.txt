@@ -1,4 +1,7 @@
 numpy>=2.0
 scipy>=1.13
 pysindy>=2.0,<3
+flask>=3.0
+flask-socketio>=5.3
+simple-websocket>=1.0
 pytest>=8.0
