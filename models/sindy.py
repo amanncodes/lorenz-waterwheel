@@ -44,6 +44,16 @@ def equations(coefs):
     return lines
 
 
+def latex(coefs):
+    """The same equations as one LaTeX block."""
+    rows = []
+    for name, row in zip("xyz", coefs):
+        parts = [f"{c:+.2f}\\,{term.replace(' ', '')}" for c, term in zip(row, TERMS) if c != 0]
+        right = " ".join(parts).lstrip("+") or "0"
+        rows.append(f"\\dot{{{name}}} &= {right}")
+    return "\\begin{aligned}" + " \\\\ ".join(rows) + "\\end{aligned}"
+
+
 def forecast(coefs, start, steps, dt=DT):
     def f(state):
         return coefs @ features(state)
