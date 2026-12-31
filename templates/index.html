@@ -4,70 +4,98 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lorenz waterwheel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
   <header>
-    <h1>Lorenz waterwheel</h1>
+    <h1>Lorenz <span>waterwheel</span></h1>
+    <p class="tagline">SINDy vs echo state network, forecasting chaos</p>
+    <span id="status" role="status">Connecting…</span>
     <button id="pause" type="button">Pause</button>
     <button id="reset" type="button">Reset</button>
-    <span id="status" role="status">Connecting…</span>
   </header>
+
   <main>
-    <section class="panel">
-      <h2>Wheel</h2>
-      <canvas id="wheel" width="360" height="360" tabindex="0"
-        aria-label="Waterwheel. Drag to spin, or use the left and right arrow keys."></canvas>
-      <div class="buttons">
-        <button id="spin-left" type="button">&#8634; Spin left</button>
-        <button id="spin-right" type="button">Spin right &#8635;</button>
+    <section class="panel lab">
+      <div class="equations">
+        <h2>Equations</h2>
+        <div class="math" data-tex="{{ truth }}"></div>
+        <p class="params math" data-tex="\sigma = 10,\quad r = 28,\quad b = 1" data-inline></p>
+        <div class="found-head">
+          <h3>Found by SINDy</h3>
+          <label>noise
+            <select id="noise">
+              {% for level in levels %}<option value="{{ level }}">{{ level }}%</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+        <div id="found" class="math" data-tex="{{ found or '' }}">{% if not found %}Run python train.py first.{% endif %}</div>
+        <p class="hint">SINDy's library contains every true term, so this is its easy case.</p>
       </div>
-      <p class="hint">Drag the wheel and let go, or use the arrow keys.</p>
+      <div class="wheel-box">
+        <div class="wheel-frame">
+          <canvas id="wheel" width="360" height="360" tabindex="0"
+            aria-label="Waterwheel. Drag to spin, or use the left and right arrow keys."></canvas>
+        </div>
+        <div class="buttons">
+          <button id="spin-left" type="button">&#8634; Spin left</button>
+          <button id="spin-right" type="button">Spin right &#8635;</button>
+        </div>
+        <p class="hint">Drag and let go, or use the arrow keys</p>
+      </div>
     </section>
-    <section class="panel">
-      <h2>Equations</h2>
-      <h3>True</h3>
-      <pre>{{ truth | join("\n") }}</pre>
-      <h3>Found by SINDy</h3>
-      <label>Training noise
-        <select id="noise">
-          {% for level in levels %}<option value="{{ level }}">{{ level }}%</option>{% endfor %}
-        </select>
-      </label>
-      <pre id="found">{{ found | join("\n") if found else "Run python train.py first." }}</pre>
-      <p class="hint">SINDy's library contains every true term, so this is its easy case.</p>
+
+    <section class="panel butterfly">
+      <h2>Butterfly <small>drag to rotate</small></h2>
+      <div id="chart-3d" class="chart"></div>
     </section>
-    <section class="panel wide">
-      <h2>Scoreboard: how long each forecast stayed valid</h2>
+
+    <section class="panel timeline">
+      <div class="timeline-head">
+        <h2>Spin x over time</h2>
+        <ul class="legend">
+          <li class="true">True (colour changes per spin)</li>
+          <li class="sindy">SINDy forecast</li>
+          <li class="esn">Network forecast</li>
+        </ul>
+        <span id="warmup" role="status">Warming up…</span>
+        <button id="forecast-now" type="button" class="primary">Forecast from now</button>
+      </div>
+      <div id="chart-x" class="chart"></div>
+    </section>
+
+    <section class="panel compare-sindy">
+      <h2><span class="sindy">SINDy</span> vs true</h2>
+      <div id="chart-sindy" class="chart"></div>
+    </section>
+
+    <section class="panel score">
+      <h2>How long each forecast stayed valid</h2>
       <table>
         <thead><tr><th>Method</th><th>Lyapunov times</th><th>Time units</th></tr></thead>
         <tbody>
-          <tr><th class="sindy">SINDy (dashed)</th><td id="sindy-ly">–</td><td id="sindy-units">–</td></tr>
-          <tr><th class="esn">Network (dotted)</th><td id="esn-ly">–</td><td id="esn-units">–</td></tr>
+          <tr><th class="sindy">SINDy</th><td id="sindy-ly">–</td><td id="sindy-units">–</td></tr>
+          <tr><th class="esn">Network</th><td id="esn-ly">–</td><td id="esn-units">–</td></tr>
         </tbody>
       </table>
-      <p><span id="warmup" role="status">Warming up…</span>
-        <button id="forecast-now" type="button">Forecast from now</button></p>
+      <a class="credit" href="https://github.com/amanncodes" target="_blank" rel="noopener">
+        <img src="https://github.com/amanncodes.png?size=80" alt="" width="36" height="36" onerror="this.remove()">
+        <span>Made by <strong>amanncodes</strong></span>
+      </a>
     </section>
-    <section class="panel wide">
-      <h2>Spin x over time</h2>
-      <div id="chart-x" class="chart"></div>
-    </section>
-    <section class="panel wide">
-      <h2>Butterfly (x, y, z)</h2>
-      <div id="chart-3d" class="chart tall"></div>
-    </section>
-    <section class="panel">
-      <h2>True (grey) vs SINDy</h2>
-      <div id="chart-sindy" class="chart"></div>
-    </section>
-    <section class="panel">
-      <h2>True (grey) vs network</h2>
+
+    <section class="panel compare-esn">
+      <h2><span class="esn">Network</span> vs true</h2>
       <div id="chart-esn" class="chart"></div>
     </section>
   </main>
+
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
   <script src="{{ url_for('static', filename='js/wheel.js') }}"></script>
   <script src="{{ url_for('static', filename='js/scoreboard.js') }}"></script>
