@@ -44,8 +44,16 @@ noiseSelect.addEventListener("change", () => {
   Scoreboard.clear();
   socket.emit("noise", { level: Number(noiseSelect.value) });
 });
-socket.on("equations", ({ lines }) => {
-  document.getElementById("found").textContent = lines.join("\n");
+function renderMath(el) {
+  katex.render(el.dataset.tex, el, {
+    displayMode: !("inline" in el.dataset), throwOnError: false,
+  });
+}
+document.querySelectorAll(".math").forEach((el) => { if (el.dataset.tex) renderMath(el); });
+socket.on("equations", ({ tex }) => {
+  const found = document.getElementById("found");
+  found.dataset.tex = tex;
+  renderMath(found);
 });
 
 document.getElementById("forecast-now").addEventListener("click", () => {
