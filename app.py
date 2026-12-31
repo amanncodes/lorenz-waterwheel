@@ -1,12 +1,10 @@
 """Flask app: one page, one simulator per visitor, streamed over Socket.IO."""
 from pathlib import Path
 
-import numpy as np
 from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit
 
-from models import sindy
-from models.forecaster import Forecaster
+from models.forecaster import NOISE_LEVELS, Forecaster
 from sim.session import Session
 
 FRAME_SECONDS = 1 / 30
@@ -25,8 +23,8 @@ forecaster = Forecaster.load(ARTIFACTS)
 
 
 def run_forecast(sid, session, job):
-    state, samples, t0, generation = job
-    result = forecaster.run(state, samples, t0)
+    state, samples, t0, generation, noise = job
+    result = forecaster.run(state, samples, t0, noise)
     with session.lock:
         if session.alive and session.generation == generation:
             socketio.emit("forecast", result, to=sid)
@@ -46,9 +44,9 @@ def stream(sid, session):
 
 @app.get("/")
 def index():
-    path = ARTIFACTS / "sindy.npz"
-    found = sindy.equations(np.load(path)["coefs"]) if path.exists() else None
-    return render_template("index.html", truth=TRUE_EQUATIONS, found=found)
+    found = forecaster.equations(0) if forecaster else None
+    return render_template("index.html", truth=TRUE_EQUATIONS, found=found,
+                           levels=NOISE_LEVELS)
 
 
 @socketio.on("connect")
@@ -80,6 +78,16 @@ def on_forecast_now(data=None):
     if session:
         with session.lock:
             session.request_forecast()
+
+
+@socketio.on("noise")
+def on_noise(data):
+    session = sessions.get(request.sid)
+    level = data.get("level") if isinstance(data, dict) else None
+    if session and forecaster and type(level) is int and level in NOISE_LEVELS:
+        with session.lock:
+            session.set_noise(level)
+        emit("equations", {"lines": forecaster.equations(level)})
 
 
 @socketio.on("control")

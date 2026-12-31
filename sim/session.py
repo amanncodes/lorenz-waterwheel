@@ -19,6 +19,7 @@ class Session:
         self.alive = True
         self.paused = False
         self.generation = 0
+        self.noise = 0  # which pair of models to use; survives a reset
         self.reset()
 
     def reset(self):
@@ -36,13 +37,18 @@ class Session:
     def request_forecast(self):
         self.forecast_due = True
 
+    def set_noise(self, level):
+        self.noise = level
+        self.generation += 1
+        self.forecast_due = True
+
     def take_forecast_job(self):
-        """Return (state, warm-up samples, time, generation) once, when ready."""
+        """Return (state, warm-up samples, time, generation, noise) once, when ready."""
         if not self.forecast_due or len(self.history) < WARMUP_STATES:
             return None
         self.forecast_due = False
         samples = np.array(self.history)[::SAMPLE_EVERY]
-        return self.state.copy(), samples, self.step_count * DT, self.generation
+        return self.state.copy(), samples, self.step_count * DT, self.generation, self.noise
 
     def spin(self, value):
         """Replace x with a new spin. Return False if the value is not usable."""

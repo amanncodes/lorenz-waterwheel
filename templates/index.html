@@ -29,7 +29,12 @@
       <h3>True</h3>
       <pre>{{ truth | join("\n") }}</pre>
       <h3>Found by SINDy</h3>
-      <pre>{{ found | join("\n") if found else "Run python train.py first." }}</pre>
+      <label>Training noise
+        <select id="noise">
+          {% for level in levels %}<option value="{{ level }}">{{ level }}%</option>{% endfor %}
+        </select>
+      </label>
+      <pre id="found">{{ found | join("\n") if found else "Run python train.py first." }}</pre>
       <p class="hint">SINDy's library contains every true term, so this is its easy case.</p>
     </section>
     <section class="panel wide">

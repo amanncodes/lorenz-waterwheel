@@ -115,5 +115,5 @@ const Charts = (() => {
 
   clear();
   setInterval(flush, 100);
-  return { add, clear, forecast };
+  return { add, clear, forecast, clearForecast: removeForecasts };
 })();

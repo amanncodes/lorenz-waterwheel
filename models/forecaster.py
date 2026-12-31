@@ -9,6 +9,7 @@ from models.esn import ESN, ESN_DT
 from sim.lorenz import DT, simulate
 
 HORIZON = 30.0  # time units to forecast
+NOISE_LEVELS = (0, 1, 5, 10)  # percent of each variable's standard deviation
 EVERY = round(ESN_DT / DT)
 
 
@@ -20,8 +21,8 @@ def _columns(states):
 
 
 class Forecaster:
-    def __init__(self, coefs, esn, meta):
-        self.coefs, self.esn, self.meta = coefs, esn, meta
+    def __init__(self, models, meta):
+        self.models, self.meta = models, meta  # models: level -> (coefs, esn)
 
     @classmethod
     def load(cls, folder):
@@ -29,17 +30,22 @@ class Forecaster:
         folder = Path(folder)
         if not (folder / "meta.json").exists():
             return None
-        return cls(np.load(folder / "sindy.npz")["coefs"],
-                   ESN.load(folder / "esn.npz"),
-                   json.loads((folder / "meta.json").read_text()))
+        models = {level: (np.load(folder / f"sindy_{level}.npz")["coefs"],
+                          ESN.load(folder / f"esn_{level}.npz"))
+                  for level in NOISE_LEVELS}
+        return cls(models, json.loads((folder / "meta.json").read_text()))
 
-    def run(self, state, samples, t0):
+    def equations(self, level):
+        return sindy.equations(self.models[level][0])
+
+    def run(self, state, samples, t0, level=0):
         """Both methods start from the same moment: `state`, at time t0."""
+        coefs, esn = self.models[level]
         steps = round(HORIZON / ESN_DT)
         truth = simulate(state, steps * EVERY)[::EVERY]
         paths = {
-            "sindy": sindy.forecast(self.coefs, state, steps * EVERY)[::EVERY],
-            "esn": self.esn.forecast(samples, steps),
+            "sindy": sindy.forecast(coefs, state, steps * EVERY)[::EVERY],
+            "esn": esn.forecast(samples, steps),
         }
         result = {"t0": round(float(t0), 3), "dt": ESN_DT, "truth": _columns(truth)}
         for name, path in paths.items():

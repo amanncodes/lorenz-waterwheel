@@ -22,7 +22,7 @@ def fit(runs, dt=DT, noisy=False, threshold=0.1):
     """Fit on a list of separate runs, so nothing is differentiated across a gap."""
     if noisy:
         method = ps.SmoothedFiniteDifference(
-            smoother_kws={"window_length": 41, "polyorder": 3}
+            smoother_kws={"window_length": 21, "polyorder": 3}
         )
     else:
         method = ps.FiniteDifference()

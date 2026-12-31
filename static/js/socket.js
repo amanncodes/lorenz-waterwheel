@@ -16,6 +16,8 @@ socket.on("connect", () => {
   pauseButton.textContent = "Pause";
   Charts.clear();
   Scoreboard.clear();
+  // A new connection starts at 0% on the server, so restore the choice.
+  noiseSelect.dispatchEvent(new Event("change"));
 });
 socket.on("disconnect", () => { statusEl.textContent = "Disconnected"; });
 socket.on("connect_error", () => { statusEl.textContent = "Server busy or unreachable"; });
@@ -35,6 +37,16 @@ socket.on("cleared", () => {
 });
 
 Wheel.onSpin((value) => socket.emit("spin", { value }));
+
+const noiseSelect = document.getElementById("noise");
+noiseSelect.addEventListener("change", () => {
+  Charts.clearForecast();
+  Scoreboard.clear();
+  socket.emit("noise", { level: Number(noiseSelect.value) });
+});
+socket.on("equations", ({ lines }) => {
+  document.getElementById("found").textContent = lines.join("\n");
+});
 
 document.getElementById("forecast-now").addEventListener("click", () => {
   socket.emit("forecast_now");

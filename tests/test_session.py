@@ -34,3 +34,13 @@ def test_reset_returns_to_the_start():
     session.advance(100)
     session.reset()
     assert (session.state == start).all() and session.segment == 0
+
+
+def test_noise_choice_asks_for_a_new_forecast_and_survives_reset():
+    session = Session()
+    session.advance(796)
+    session.take_forecast_job()
+    session.set_noise(5)
+    assert session.take_forecast_job()[-1] == 5
+    session.reset()
+    assert session.noise == 5

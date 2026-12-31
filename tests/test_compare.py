@@ -28,7 +28,7 @@ def test_forecast_waits_for_warmup_after_a_spin():
     session.advance(795)
     assert session.take_forecast_job() is None
     session.advance(1)
-    state, samples, t0, generation = session.take_forecast_job()
+    state, samples, t0, generation, noise = session.take_forecast_job()
     assert len(samples) == 200
     assert samples[0][0] == 10  # the window starts at the spin, not before it
     assert np.array_equal(samples[-1], state)
