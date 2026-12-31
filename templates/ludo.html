@@ -22,25 +22,63 @@
       <svg id="board" viewBox="0 0 15 15" role="group" aria-label="Ludo board"></svg>
     </section>
 
-    <section class="panel die-panel">
-      <p id="message" role="status">Connecting…</p>
-      <div class="wheel-frame">
-        <canvas id="wheel" width="400" height="400" tabindex="0"
-          aria-label="Waterwheel die. Drag and let go, or press Enter, to spin."></canvas>
-      </div>
-      <button id="spin" type="button" class="primary">Spin</button>
-      <p class="hint">Drag the wheel and let go, or press Spin. Then click a glowing token.</p>
-    </section>
+    <div class="side">
+      <section class="panel die-panel">
+        <p id="message" role="status">Connecting…</p>
+        <div class="wheel-frame">
+          <canvas id="wheel" width="400" height="400" tabindex="0"
+            aria-label="Waterwheel die. Drag and let go, or press Enter, to spin."></canvas>
+        </div>
+        <button id="spin" type="button" class="primary">Spin</button>
+        <p class="hint">Drag the wheel or press Spin, then click a glowing token.</p>
+      </section>
 
-    <section class="panel why">
-      <h2>How is this die random?</h2>
-      <p class="hint">Your spin sets the wheel's speed in the Lorenz equations. Tiny differences
-        in the starting state grow until the result cannot be guessed by eye. It is chaos,
-        not true randomness.</p>
-      <canvas id="trace" width="480" height="300" aria-label="Path of the current spin"></canvas>
-      <p class="hint">Rolls so far: <span id="history">none</span></p>
-    </section>
+      <section class="panel why">
+        <h2>Spin paths <small>chaos, not true randomness</small></h2>
+        <div class="matrix">
+          <span></span><b id="name-0" class="p0-text"></b><b id="name-1" class="p1-text"></b>
+          <span class="row-label">Current</span>
+          <canvas id="path-0-0" width="240" height="150"></canvas>
+          <canvas id="path-1-0" width="240" height="150"></canvas>
+          <span class="row-label">Previous</span>
+          <canvas id="path-0-1" width="240" height="150"></canvas>
+          <canvas id="path-1-1" width="240" height="150"></canvas>
+        </div>
+        <p class="hint">Rolls: <span id="history">none</span></p>
+      </section>
+    </div>
   </main>
+
+  <dialog id="setup" aria-labelledby="setup-title">
+    <form id="setup-form" method="dialog">
+      <h2 id="setup-title">Who is playing?</h2>
+      {% for i in (0, 1) %}
+      <fieldset>
+        <legend>Player {{ i + 1 }}</legend>
+        <input type="text" id="input-name-{{ i }}" maxlength="14" placeholder="Player {{ i + 1 }}"
+          aria-label="Player {{ i + 1 }} name" autocomplete="off">
+        <div class="swatches" data-player="{{ i }}">
+          {% for color in colors %}
+          <label><input type="radio" name="color-{{ i }}" value="{{ color }}"
+            aria-label="{{ color }}"><span class="swatch {{ color }}"></span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div class="dialog-buttons">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Start game</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="victory" hidden>
+    <canvas id="confetti"></canvas>
+    <div class="banner">
+      <p id="victory-text" role="alert"></p>
+      <button type="button" id="again" class="primary">Play again</button>
+    </div>
+  </div>
 
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="{{ url_for('static', filename='js/ludo.js') }}"></script>
