@@ -58,6 +58,19 @@ The host must support WebSockets and keep one long-running process.
 Keep one worker: each visitor's wheel lives in that process's memory. The app
 accepts 20 visitors at a time. Gunicorn does not run on Windows.
 
+## Ludo
+
+Open http://127.0.0.1:5000/ludo for two-player Ludo on one screen, with the
+waterwheel as the die. The wheel is simulated on the server for 24 time units
+per spin. In a test of 60,000 spins with identical strength and random starting
+states, each face came up close to 1 in 6; rolls shorter than 20 time units
+were measurably biased. The result is chaotic, not truly random.
+
+Rules: a 6 leaves base and earns another spin, three 6s in a row lose the turn,
+captures and reaching home earn another spin, stars and start squares are safe,
+and home needs an exact roll. There are no blockades. Reloading the page starts
+a new game.
+
 ## Not built yet
 
 Hiding y and z, butterfly-effect mode, r and b sliders, and CSV export.
