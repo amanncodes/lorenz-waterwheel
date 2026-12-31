@@ -10,11 +10,10 @@ from sim.session import Session
 FRAME_SECONDS = 1 / 30
 MAX_SESSIONS = 20
 ARTIFACTS = Path(__file__).parent / "artifacts"
-TRUE_EQUATIONS = [
-    "x' = -10.00 x +10.00 y",
-    "y' = +28.00 x -1.00 y -1.00 x z",
-    "z' = -1.00 z +1.00 x y",
-]
+TRUE_EQUATIONS = (
+    r"\begin{aligned}\dot{x} &= \sigma (y - x) \\"
+    r" \dot{y} &= x (r - z) - y \\ \dot{z} &= x y - b z\end{aligned}"
+)
 
 app = Flask(__name__)
 socketio = SocketIO(app, async_mode="threading")
@@ -87,7 +86,7 @@ def on_noise(data):
     if session and forecaster and type(level) is int and level in NOISE_LEVELS:
         with session.lock:
             session.set_noise(level)
-        emit("equations", {"lines": forecaster.equations(level)})
+        emit("equations", {"tex": forecaster.equations(level)})
 
 
 @socketio.on("control")
