@@ -10,7 +10,7 @@ from flask import render_template, request
 from flask_socketio import emit
 
 from game.dice import Die, clean_spin
-from game.ludo import Ludo
+from game.ludo import COLORS, Ludo, clean_players
 
 NAMESPACE = "/ludo"
 MAX_GAMES = 20
@@ -28,7 +28,7 @@ def register(app, socketio):
 
     @app.get("/ludo")
     def ludo_page():
-        return render_template("ludo.html")
+        return render_template("ludo.html", colors=COLORS)
 
     @socketio.on("connect", namespace=NAMESPACE)
     def connect():
@@ -71,5 +71,6 @@ def register(app, socketio):
         table = tables.get(request.sid)
         if table:
             with table.lock:
-                table.game = Ludo()
+                players = data.get("players") if isinstance(data, dict) else None
+                table.game = Ludo(clean_players(players))
                 emit("state", table.game.snapshot())
