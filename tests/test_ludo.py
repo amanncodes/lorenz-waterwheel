@@ -1,6 +1,6 @@
 import pytest
 
-from game.ludo import BASE, HOME, Ludo
+from game.ludo import BASE, HOME, Ludo, clean_players
 
 
 def test_needs_a_six_to_leave_base():
@@ -62,3 +62,29 @@ def test_cannot_move_out_of_turn_order():
     game = Ludo()
     with pytest.raises(ValueError):
         game.move(0)
+
+
+def test_messages_use_the_chosen_names():
+    game = Ludo([("Asha", "blue"), ("Ravi", "green")])
+    assert game.message == "Asha to spin."
+    game.set_roll(2)
+    assert game.message == "Asha spun 2 and cannot move. Ravi to spin."
+
+
+def test_player_input_is_cleaned():
+    players = clean_players([{"name": "  A\n very long name indeed ", "color": "pink"},
+                             {"name": 7, "color": "red"}])
+    assert players == [("A very long na", "red"), ("Player 2", "yellow")]
+    assert clean_players("junk") == [("Player 1", "red"), ("Player 2", "yellow")]
+
+
+def test_capture_home_and_win_are_reported():
+    game = Ludo()
+    game.tokens[0][0], game.tokens[1][0] = 2, 31
+    game.set_roll(3)
+    game.move(0)
+    assert game.events == [{"type": "capture", "player": 1, "token": 0, "square": 5}]
+    game.tokens[0] = [HOME, HOME, HOME, 54]
+    game.set_roll(2)
+    game.move(3)
+    assert [e["type"] for e in game.events] == ["home", "win"]
