@@ -36,7 +36,7 @@ class Forecaster:
         return cls(models, json.loads((folder / "meta.json").read_text()))
 
     def equations(self, level):
-        return sindy.equations(self.models[level][0])
+        return sindy.latex(self.models[level][0])
 
     def run(self, state, samples, t0, level=0):
         """Both methods start from the same moment: `state`, at time t0."""
