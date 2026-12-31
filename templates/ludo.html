@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waterwheel Ludo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Waterwheel <span>Ludo</span></h1>
+    <p class="tagline">The die is a chaotic waterwheel</p>
+    <span id="status" role="status">Connecting…</span>
+    <a class="link" href="{{ url_for('index') }}">Dashboard</a>
+    <button id="new-game" type="button">New game</button>
+  </header>
+
+  <main class="ludo">
+    <section class="panel board-panel">
+      <svg id="board" viewBox="0 0 15 15" role="group" aria-label="Ludo board"></svg>
+    </section>
+
+    <section class="panel die-panel">
+      <p id="message" role="status">Connecting…</p>
+      <div class="wheel-frame">
+        <canvas id="wheel" width="400" height="400" tabindex="0"
+          aria-label="Waterwheel die. Drag and let go, or press Enter, to spin."></canvas>
+      </div>
+      <button id="spin" type="button" class="primary">Spin</button>
+      <p class="hint">Drag the wheel and let go, or press Spin. Then click a glowing token.</p>
+    </section>
+
+    <section class="panel why">
+      <h2>How is this die random?</h2>
+      <p class="hint">Your spin sets the wheel's speed in the Lorenz equations. Tiny differences
+        in the starting state grow until the result cannot be guessed by eye. It is chaos,
+        not true randomness.</p>
+      <canvas id="trace" width="480" height="300" aria-label="Path of the current spin"></canvas>
+      <p class="hint">Rolls so far: <span id="history">none</span></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="{{ url_for('static', filename='js/ludo.js') }}"></script>
+</body>
+</html>
