@@ -19,6 +19,7 @@ body {
 header { display: flex; align-items: center; gap: 12px; }
 h1 { font: 700 1.35rem "Space Grotesk", Inter, sans-serif; }
 h1 span { color: var(--accent); }
+.link { color: var(--accent); }
 h2 { font: 600 .95rem "Space Grotesk", Inter, sans-serif; }
 h2 small { font: 400 .75rem Inter, sans-serif; color: var(--muted); margin-left: 6px; }
 h3 { font-size: .8rem; color: var(--muted); font-weight: 500; }
