@@ -1,4 +1,5 @@
 """State of one visitor's wheel."""
+import math
 import threading
 
 import numpy as np
@@ -6,6 +7,7 @@ import numpy as np
 from sim.lorenz import DT, START, rk4_step
 
 STEPS_PER_FRAME = 4
+MAX_SPIN = 30.0
 
 
 class Session:
@@ -19,6 +21,19 @@ class Session:
         self.state = np.array(START)
         self.step_count = 0
         self.segment = 0
+
+    def spin(self, value):
+        """Replace x with a new spin. Return False if the value is not usable."""
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        try:
+            if not math.isfinite(value):
+                return False
+        except OverflowError:  # integer too large for a float
+            return False
+        self.state[0] = max(-MAX_SPIN, min(MAX_SPIN, value))
+        self.segment += 1
+        return True
 
     def advance(self, steps=STEPS_PER_FRAME):
         """Step the wheel and return the new points as a message payload."""

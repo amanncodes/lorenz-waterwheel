@@ -14,6 +14,24 @@
     <span id="status" role="status">Connecting…</span>
   </header>
   <main>
+    <section class="panel">
+      <h2>Wheel</h2>
+      <canvas id="wheel" width="360" height="360" tabindex="0"
+        aria-label="Waterwheel. Drag to spin, or use the left and right arrow keys."></canvas>
+      <div class="buttons">
+        <button id="spin-left" type="button">&#8634; Spin left</button>
+        <button id="spin-right" type="button">Spin right &#8635;</button>
+      </div>
+      <p class="hint">Drag the wheel and let go, or use the arrow keys.</p>
+    </section>
+    <section class="panel">
+      <h2>Equations</h2>
+      <h3>True</h3>
+      <pre>{{ truth | join("\n") }}</pre>
+      <h3>Found by SINDy</h3>
+      <pre>{{ found | join("\n") if found else "Run python train.py first." }}</pre>
+      <p class="hint">SINDy's library contains every true term, so this is its easy case.</p>
+    </section>
     <section class="panel wide">
       <h2>Spin x over time</h2>
       <div id="chart-x" class="chart"></div>
@@ -26,6 +44,7 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/wheel.js') }}"></script>
   <script src="{{ url_for('static', filename='js/socket.js') }}"></script>
 </body>
 </html>

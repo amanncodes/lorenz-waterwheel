@@ -18,8 +18,16 @@ socket.on("connect", () => {
 });
 socket.on("disconnect", () => { statusEl.textContent = "Disconnected"; });
 socket.on("connect_error", () => { statusEl.textContent = "Server busy or unreachable"; });
-socket.on("state", (batch) => Charts.add(batch));
-socket.on("cleared", () => Charts.clear());
+socket.on("state", (batch) => {
+  Charts.add(batch);
+  Wheel.update(batch);
+});
+socket.on("cleared", () => {
+  Charts.clear();
+  Wheel.reset();
+});
+
+Wheel.onSpin((value) => socket.emit("spin", { value }));
 
 pauseButton.addEventListener("click", () => setPaused(!paused));
 document.getElementById("reset").addEventListener("click", () => {

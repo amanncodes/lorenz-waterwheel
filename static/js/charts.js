@@ -34,6 +34,15 @@ const Charts = (() => {
       Plotly.addTraces("chart-x", {
         x: [], y: [], mode: "lines", name: "true", line: { color, width: 2 },
       });
+      if (segment > 0) {
+        // Mark the moment of the spin.
+        Plotly.relayout("chart-x", {
+          shapes: [...(document.getElementById("chart-x").layout.shapes || []).slice(-10), {
+            type: "line", x0: batch.t[0], x1: batch.t[0], y0: 0, y1: 1, yref: "paper",
+            line: { color, width: 2, dash: "dash" },
+          }],
+        });
+      }
       Plotly.addTraces("chart-3d", {
         type: "scatter3d", mode: "lines", x: [], y: [], z: [], line: { color, width: 3 },
       });

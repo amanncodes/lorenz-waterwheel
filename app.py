@@ -1,11 +1,21 @@
 """Flask app: one page, one simulator per visitor, streamed over Socket.IO."""
+from pathlib import Path
+
+import numpy as np
 from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit
 
+from models import sindy
 from sim.session import Session
 
 FRAME_SECONDS = 1 / 30
 MAX_SESSIONS = 20
+ARTIFACTS = Path(__file__).parent / "artifacts"
+TRUE_EQUATIONS = [
+    "x' = -10.00 x +10.00 y",
+    "y' = +28.00 x -1.00 y -1.00 x z",
+    "z' = -1.00 z +1.00 x y",
+]
 
 app = Flask(__name__)
 socketio = SocketIO(app, async_mode="threading")
@@ -23,7 +33,9 @@ def stream(sid, session):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    path = ARTIFACTS / "sindy.npz"
+    found = sindy.equations(np.load(path)["coefs"]) if path.exists() else None
+    return render_template("index.html", truth=TRUE_EQUATIONS, found=found)
 
 
 @socketio.on("connect")
@@ -39,6 +51,14 @@ def on_disconnect(reason=None):
     session = sessions.pop(request.sid, None)
     if session:
         session.alive = False
+
+
+@socketio.on("spin")
+def on_spin(data):
+    session = sessions.get(request.sid)
+    if session and isinstance(data, dict):
+        with session.lock:
+            session.spin(data.get("value"))
 
 
 @socketio.on("control")
