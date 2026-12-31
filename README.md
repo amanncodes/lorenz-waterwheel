@@ -4,6 +4,11 @@ Spin a chaotic waterwheel, watch the Lorenz butterfly respond, and compare how
 long two methods can forecast it: SINDy (recovers the equations) and an echo
 state network.
 
+## Demo
+
+- [Lorenz Waterwheel](https://lorenz-waterwheel-demo1.onrender.com/)
+- [Ludo with the Waterwheel die](https://lorenz-waterwheel-demo1.onrender.com/ludo)
+
 ## Run it (Windows PowerShell)
 
 Tested on Linux with Python 3.13. Use Python 3.10 or newer.
