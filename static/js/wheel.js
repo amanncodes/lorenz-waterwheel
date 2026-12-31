@@ -14,7 +14,7 @@ const Wheel = (() => {
     const { width, height } = canvas;
     const cx = width / 2, cy = height / 2, radius = width * 0.4;
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = "#64748b";
+    ctx.strokeStyle = "#4b5779";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
@@ -30,13 +30,13 @@ const Wheel = (() => {
       // Illustration only: y shifts water left or right, z shifts it up or down.
       const fill = Math.min(1, Math.max(0,
         0.45 + (state.y * Math.sin(a) + (28 - state.z) * Math.cos(a)) / 60));
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#1a2238";
       ctx.fillRect(px - 14, py - 14, 28, 28);
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = "#22d3ee";
       ctx.fillRect(px - 14, py + 14 - 28 * fill, 28, 28 * fill);
       ctx.strokeRect(px - 14, py - 14, 28, 28);
     }
-    ctx.fillStyle = "#1c2430";
+    ctx.fillStyle = "#5eead4";
     ctx.beginPath();
     ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
     ctx.fill();
