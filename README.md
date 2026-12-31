@@ -60,7 +60,8 @@ accepts 20 visitors at a time. Gunicorn does not run on Windows.
 
 ## Ludo
 
-Open http://127.0.0.1:5000/ludo for two-player Ludo on one screen, with the
+Open http://127.0.0.1:5000/ludo for two-player Ludo on one screen (players choose
+names and colours), with the
 waterwheel as the die. The wheel is simulated on the server for 24 time units
 per spin. In a test of 60,000 spins with identical strength and random starting
 states, each face came up close to 1 in 6; rolls shorter than 20 time units
