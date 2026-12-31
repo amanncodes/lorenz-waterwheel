@@ -1,4 +1,5 @@
 """Generate data from the simulator, fit the models, save them to artifacts/."""
+import json
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,11 @@ def main():
     valid, _ = compare.valid_time(predicted, test_run[WARMUP - 1:],
                                   compare.attractor_scale(test_run), ESN_DT)
     print(f"Network follows the test run for {valid:.1f} time units.")
+
+    meta = {"scale": compare.attractor_scale(train_run),
+            "lyapunov": compare.lyapunov_exponent()}
+    (ARTIFACTS / "meta.json").write_text(json.dumps(meta))
+    print(f"Lyapunov exponent for b = 1: {meta['lyapunov']:.3f}")
 
 
 if __name__ == "__main__":

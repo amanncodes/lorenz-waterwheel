@@ -14,6 +14,10 @@ pre { margin: 0; overflow-x: auto; }
 #wheel { display: block; width: 100%; max-width: 360px; margin: 0 auto; touch-action: none; cursor: grab; }
 .buttons { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
 .hint { font-size: .85rem; color: #5b6676; text-align: center; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #dde2e9; }
+.sindy { color: #c2410c; }
+.esn { color: #dc2626; }
 @media (max-width: 720px) {
   main { grid-template-columns: 1fr; }
 }

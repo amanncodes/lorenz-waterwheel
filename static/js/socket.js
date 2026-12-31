@@ -15,20 +15,30 @@ socket.on("connect", () => {
   paused = false;
   pauseButton.textContent = "Pause";
   Charts.clear();
+  Scoreboard.clear();
 });
 socket.on("disconnect", () => { statusEl.textContent = "Disconnected"; });
 socket.on("connect_error", () => { statusEl.textContent = "Server busy or unreachable"; });
 socket.on("state", (batch) => {
   Charts.add(batch);
   Wheel.update(batch);
+  Scoreboard.update(batch);
+});
+socket.on("forecast", (result) => {
+  Charts.forecast(result);
+  Scoreboard.start(result);
 });
 socket.on("cleared", () => {
   Charts.clear();
   Wheel.reset();
+  Scoreboard.clear();
 });
 
 Wheel.onSpin((value) => socket.emit("spin", { value }));
 
+document.getElementById("forecast-now").addEventListener("click", () => {
+  socket.emit("forecast_now");
+});
 pauseButton.addEventListener("click", () => setPaused(!paused));
 document.getElementById("reset").addEventListener("click", () => {
   socket.emit("control", { action: "reset" });

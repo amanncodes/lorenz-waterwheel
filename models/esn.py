@@ -58,7 +58,7 @@ class ESN:
             for i in range(steps):
                 r = self._update(r, u)
                 u = out[i + 1] = self.w_out @ self._features(r, u)
-        return out * self.std + self.mean
+            return out * self.std + self.mean
 
     def save(self, path):
         np.savez_compressed(path, w=self.w, w_in=self.w_in, w_out=self.w_out,

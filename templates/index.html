@@ -33,6 +33,18 @@
       <p class="hint">SINDy's library contains every true term, so this is its easy case.</p>
     </section>
     <section class="panel wide">
+      <h2>Scoreboard: how long each forecast stayed valid</h2>
+      <table>
+        <thead><tr><th>Method</th><th>Lyapunov times</th><th>Time units</th></tr></thead>
+        <tbody>
+          <tr><th class="sindy">SINDy (dashed)</th><td id="sindy-ly">–</td><td id="sindy-units">–</td></tr>
+          <tr><th class="esn">Network (dotted)</th><td id="esn-ly">–</td><td id="esn-units">–</td></tr>
+        </tbody>
+      </table>
+      <p><span id="warmup" role="status">Warming up…</span>
+        <button id="forecast-now" type="button">Forecast from now</button></p>
+    </section>
+    <section class="panel wide">
       <h2>Spin x over time</h2>
       <div id="chart-x" class="chart"></div>
     </section>
@@ -40,11 +52,20 @@
       <h2>Butterfly (x, y, z)</h2>
       <div id="chart-3d" class="chart tall"></div>
     </section>
+    <section class="panel">
+      <h2>True (grey) vs SINDy</h2>
+      <div id="chart-sindy" class="chart"></div>
+    </section>
+    <section class="panel">
+      <h2>True (grey) vs network</h2>
+      <div id="chart-esn" class="chart"></div>
+    </section>
   </main>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
   <script src="{{ url_for('static', filename='js/wheel.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/scoreboard.js') }}"></script>
   <script src="{{ url_for('static', filename='js/socket.js') }}"></script>
 </body>
 </html>

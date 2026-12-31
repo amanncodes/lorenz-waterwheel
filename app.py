@@ -6,6 +6,7 @@ from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit
 
 from models import sindy
+from models.forecaster import Forecaster
 from sim.session import Session
 
 FRAME_SECONDS = 1 / 30
@@ -20,14 +21,26 @@ TRUE_EQUATIONS = [
 app = Flask(__name__)
 socketio = SocketIO(app, async_mode="threading")
 sessions = {}
+forecaster = Forecaster.load(ARTIFACTS)
+
+
+def run_forecast(sid, session, job):
+    state, samples, t0, generation = job
+    result = forecaster.run(state, samples, t0)
+    with session.lock:
+        if session.alive and session.generation == generation:
+            socketio.emit("forecast", result, to=sid)
 
 
 def stream(sid, session):
     while session.alive:
         with session.lock:
             batch = None if session.paused else session.advance()
+            job = session.take_forecast_job() if forecaster else None
         if batch:
             socketio.emit("state", batch, to=sid)
+        if job:
+            socketio.start_background_task(run_forecast, sid, session, job)
         socketio.sleep(FRAME_SECONDS)
 
 
@@ -59,6 +72,14 @@ def on_spin(data):
     if session and isinstance(data, dict):
         with session.lock:
             session.spin(data.get("value"))
+
+
+@socketio.on("forecast_now")
+def on_forecast_now(data=None):
+    session = sessions.get(request.sid)
+    if session:
+        with session.lock:
+            session.request_forecast()
 
 
 @socketio.on("control")
